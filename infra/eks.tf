@@ -31,9 +31,12 @@ module "eks" {
 
     }
   }
-
+  
 # Attach EC2 Full Access to the IAM role created by the EKS module for worker nodes
 resource "aws_iam_role_policy_attachment" "ec2_full_access_for_worker_nodes" {
   role       = module.eks.worker_iam_role_name # This refers to the IAM role created by the EKS module
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
 }
+
+}
+
