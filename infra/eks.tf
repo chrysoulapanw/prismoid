@@ -29,14 +29,46 @@ module "eks" {
       instance_types = ["t2.small"]
       capacity_type  = "ON_DEMAND"
 
+      # Attach the IAM role created below to this node group
+      iam_role_arn = aws_iam_role.eks_worker_nodes.arn
+
     }
   }
-  
-# Attach EC2 Full Access to the IAM role created by the EKS module for worker nodes
-resource "aws_iam_role_policy_attachment" "ec2_full_access_for_worker_nodes" {
-  role       = module.eks.worker_iam_role_name # This refers to the IAM role created by the EKS module
+
+    node_security_group_additional_rules = {
+    outbound_mongodb = {
+      description = "Allow egress traffic"
+      type        = "egress"
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  }
+
+}
+
+# IAM Role for worker nodes
+resource "aws_iam_role" "eks_worker_nodes" {
+  name = "eks_worker_nodes_role"
+
+  # Permission policy for the worker nodes to allow EC2 Full Access
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+# Attach EC2 Full Access Policy to the IAM role
+resource "aws_iam_role_policy_attachment" "ec2_full_access" {
+  role       = aws_iam_role.eks_worker_nodes.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
 }
-
-}
-
