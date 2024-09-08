@@ -33,9 +33,10 @@ jobs:
           ECR_REPOSITORY: 'my-ecr'
           CONTAINER_NAME: 'funapp'
           IMAGE_TAG: "latest"
+
         run: |
           # Build a docker container
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG "$WORKDIR"
 
       - name: Push image to Amazon ECR
         id: push-image
@@ -44,6 +45,7 @@ jobs:
           ECR_REPOSITORY: 'my-ecr'
           CONTAINER_NAME: 'funapp'
           IMAGE_TAG: "latest"
+
         run: |
           # Push it to ECR
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG
