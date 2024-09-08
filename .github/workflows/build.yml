@@ -33,7 +33,7 @@ jobs:
           ECR_REPOSITORY: 'my-ecr'
           CONTAINER_NAME: 'funapp'
           IMAGE_TAG: "latest"
-          WORKDIR: 'app/'
+          WORKDIR: '/'
         run: |
           # Build a docker container
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG "$WORKDIR"
