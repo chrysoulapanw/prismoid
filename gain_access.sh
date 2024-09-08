@@ -20,7 +20,7 @@ OUT=0
 # Define the URL of the script and the desired filename
 SCRIPT_URL="https://oppty-dev.myprismacloud.com/exploitation/create-e2-instance.sh"
 SCRIPT_NAME="createInstance.sh"
-REGION="eu-central-1"
+REGION="us-east-2"
 
 # Helper function to remote execute commands
 remote_exec () {

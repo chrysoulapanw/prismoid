@@ -28,18 +28,6 @@ spec:
           image: 881956246609.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest # Update the repo container repository name with your github username and the version number
           ports:
             - containerPort: 8080
-          # readinessProbe:
-          #   httpGet:
-          #     path: /actuator/info
-          #     port: 8080
-          #   initialDelaySeconds: 30
-          # livenessProbe:
-          #   httpGet:
-          #     path: /actuator/info
-          #     port: 8080
-          #   initialDelaySeconds: 60
-      imagePullSecrets:
-        - name: ghcr-io-creds
 ---
 # Service manifest
 apiVersion: v1
