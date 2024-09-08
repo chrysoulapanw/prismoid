@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: prismacloud-exploitation-demo-java-vuln-app
-          image: ghcr.io/simonpanw/prismacloud-exploitation-demo:v0.1.1 # Update the repo container repository name with your github username and the version number
+          image: 881956246609.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest # Update the repo container repository name with your github username and the version number
           ports:
             - containerPort: 8080
           # readinessProbe:
