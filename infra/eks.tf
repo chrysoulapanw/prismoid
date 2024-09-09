@@ -6,6 +6,13 @@ module "eks" {
 
   cluster_endpoint_public_access  = true
 
+  eks_managed_node_group_defaults = {
+    metadata_options = {
+      http_tokens   = "optional"  # Allows fallback to IMDSv1
+      http_endpoint = "enabled"   # Enable metadata service
+    }
+  }
+
   cluster_addons = {
     coredns = {
       most_recent = true
@@ -17,26 +24,23 @@ module "eks" {
       most_recent = true
     }
   }
-  subnet_ids      = module.vpc.private_subnets
-  vpc_id = module.vpc.vpc_id
+
+  subnet_ids = module.vpc.private_subnets
+  vpc_id     = module.vpc.vpc_id
 
   eks_managed_node_groups = {
-    example = {
+    my-node-group = {
       min_size     = 1
       max_size     = 10
       desired_size = 1
 
       instance_types = ["t2.small"]
       capacity_type  = "ON_DEMAND"
-
-      # Attach the IAM role created below to this node group
-      iam_role_arn = aws_iam_role.eks_worker_nodes.arn
-
     }
   }
 
-    node_security_group_additional_rules = {
-    outbound_mongodb = {
+  node_security_group_additional_rules = {
+    outbound_egress_all = {
       description = "Allow egress traffic"
       type        = "egress"
       from_port   = 0
@@ -45,30 +49,14 @@ module "eks" {
       cidr_blocks = ["0.0.0.0/0"]
     }
   }
-
 }
 
-# IAM Role for worker nodes
-resource "aws_iam_role" "eks_worker_nodes" {
-  name = "eks_worker_nodes_role"
+# Attach the AmazonEC2FullAccess policy to the worker node IAM role created by the EKS module
+resource "aws_iam_role_policy_attachment" "worker_node_ec2_full_access" {
+  for_each = module.eks.eks_managed_node_groups
 
-  # Permission policy for the worker nodes to allow EC2 Full Access
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Principal = {
-          Service = "ec2.amazonaws.com"
-        }
-        Action = "sts:AssumeRole"
-      }
-    ]
-  })
-}
+  # Extract the valid role name from the IAM Role ARN
+  role = split("/", each.value["iam_role_arn"])[1]
 
-# Attach EC2 Full Access Policy to the IAM role
-resource "aws_iam_role_policy_attachment" "ec2_full_access" {
-  role       = aws_iam_role.eks_worker_nodes.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
 }
