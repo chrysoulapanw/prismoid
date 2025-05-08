@@ -1,1 +1,0 @@
-export HOST=$(kubectl get svc prismacloud-exploitation-demo-java-vuln-app-service -n prismacloud-exploitation-demo -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')

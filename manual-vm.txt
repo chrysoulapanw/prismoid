@@ -1,1 +1,0 @@
-aws ec2 run-instances --image-id ami-0731755794ada3662 --instance-type t2.micro --key-name dima-key --security-group-ids sg-0886643a46e71a28f --subnet-id subnet-0d17ac28724931741 --count 1 --region us-east-2 --associate-public-ip-address --output text
