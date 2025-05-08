@@ -1,9 +1,7 @@
 name: Build & Push Image to Amazon ECR
 
 on:
-   push:
-    branches:
-      - main
+  workflow_dispatch:  # Enables manual triggering
 
 jobs:  
   deploy:
