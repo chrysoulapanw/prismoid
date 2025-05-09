@@ -1,5 +1,11 @@
 OUT=0
 
+export HOST=$(kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
+
+echo
+echo $HOST
+echo
+
 # Define the URL of the script and the desired filename
 SCRIPT_URL="https://oppty-dev.myprismacloud.com/exploitation/create-e2-instance.sh"
 SCRIPT_NAME="createInstance.sh"
