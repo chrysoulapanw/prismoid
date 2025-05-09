@@ -1,4 +1,4 @@
-name: Build & Push Image to Amazon ECR
+name: Build & Push Image to Amazon ECR with Security Checks
 
 on:
   workflow_dispatch:  # Enables manual triggering
