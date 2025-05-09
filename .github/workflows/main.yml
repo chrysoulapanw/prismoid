@@ -54,7 +54,7 @@ jobs:
           CONTAINER_NAME: 'funapp'
           IMAGE_TAG: "latest"
         run: |
-          ./twistcli images scan --address $PRISMA_CONSOLE_URL --user $PRISMA_USER --password $PRISMA_PASS $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG
+          ./twistcli images scan --address $PRISMA_CONSOLE_URL --user $PRISMA_USER --password $PRISMA_PASS --details $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG
 
       - name: Push image to Amazon ECR
         id: push-image
