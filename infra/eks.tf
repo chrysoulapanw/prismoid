@@ -58,5 +58,5 @@ resource "aws_iam_role_policy_attachment" "worker_node_ec2_full_access" {
   # Extract the valid role name from the IAM Role ARN
   role = split("/", each.value["iam_role_arn"])[1]
 
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2FullAccess"
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }

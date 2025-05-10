@@ -22,7 +22,8 @@ kubectl apply -f deployment.yaml
 
 5. Export host name (this will add your application exposed LB address as HOST in your local machine). Exploitation uses $HOST, hence this is required.
 
-export HOST=$(kubectl get svc prismacloud-exploitation-demo-java-vuln-app-service -n prismacloud-exploitation-demo -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
+export HOST=$(kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
+export HOST2=$(kubectl get svc app2-java-vuln-app-service -n app2 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
 
 6. Go to app on a browser with appending service endpoint (Load Balancer Address) with  /app
 
