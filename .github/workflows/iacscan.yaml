@@ -1,0 +1,20 @@
+name: IAC Security Scan
+
+on:
+  workflow_dispatch:  # Allows manual trigger via GitHub Actions UI
+
+jobs:
+  bridgecrew_scan:
+    name: Bridgecrew Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Run Bridgecrew scan
+        uses: bridgecrewio/bridgecrew-action@master
+        with:
+          api-key: ${{ secrets.BC_API_KEY }}
+        env:
+          PRISMA_API_URL: https://api.eu.prismacloud.io
