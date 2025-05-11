@@ -26,6 +26,7 @@ spec:
       containers:
         - name: app1-java-vuln-app
           image: 881956246609.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest # Update the repo container repository name with your github username and the version number
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
 ---
