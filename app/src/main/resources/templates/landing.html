@@ -2,43 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Arcanoid Game (Enhanced)</title>
+  <title>Arcanoid Game (Framed)</title>
   <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .frame {
+      padding: 20px;
+      background: #654321;
+      border: 10px solid #3e2b1a;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), inset 0 0 10px #000;
+      border-radius: 12px;
+    }
+
     canvas {
       background: linear-gradient(to bottom, #111, #333);
       display: block;
-      margin: 30px auto;
-      box-shadow: 0 0 20px #000;
       border-radius: 8px;
+      box-shadow: inset 0 0 12px #000;
     }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas" width="1200" height="800"></canvas>
+  <div class="frame">
+    <canvas id="gameCanvas" width="960" height="640"></canvas>
+  </div>
+
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const ballRadius = 25;
+    const ballRadius = 20;
     let x = canvas.width / 2;
-    let y = canvas.height - 60;
-    let dx = 5;
-    let dy = -5;
+    let y = canvas.height - 50;
+    let dx = 4;
+    let dy = -4;
 
-    const paddleHeight = 25;
-    const paddleWidth = 190;
+    const paddleHeight = 20;
+    const paddleWidth = 150;
     let paddleX = (canvas.width - paddleWidth) / 2;
 
     let rightPressed = false;
     let leftPressed = false;
 
     const brickRowCount = 5;
-    const brickColumnCount = 7;
-    const brickWidth = 150;
-    const brickHeight = 45;
-    const brickPadding = 25;
-    const brickOffsetTop = 75;
-    const brickOffsetLeft = 75;
+    const brickColumnCount = 6;
+    const brickWidth = 130;
+    const brickHeight = 40;
+    const brickPadding = 20;
+    const brickOffsetTop = 60;
+    const brickOffsetLeft = 50;
 
     const bricks = [];
     for (let c = 0; c < brickColumnCount; c++) {
@@ -46,22 +66,6 @@
       for (let r = 0; r < brickRowCount; r++) {
         bricks[c][r] = { x: 0, y: 0, status: 1 };
       }
-    }
-
-    // Web Audio context
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const audioCtx = new AudioContext();
-
-    function playSound(frequency) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-      osc.stop(audioCtx.currentTime + 0.1);
     }
 
     document.addEventListener("keydown", keyDownHandler, false);
@@ -72,9 +76,6 @@
         rightPressed = true;
       } else if (e.key === "Left" || e.key === "ArrowLeft") {
         leftPressed = true;
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume(); // resume sound on user interaction
       }
     }
 
@@ -99,7 +100,6 @@
             ) {
               dy = -dy;
               b.status = 0;
-              playSound(500); // Brick break sound
             }
           }
         }
@@ -140,7 +140,7 @@
             grad.addColorStop(0, "#f55");
             grad.addColorStop(1, "#800");
             ctx.beginPath();
-            ctx.roundRect(brickX, brickY, brickWidth, brickHeight, 10);
+            ctx.roundRect(brickX, brickY, brickWidth, brickHeight, 8);
             ctx.fillStyle = grad;
             ctx.fill();
             ctx.closePath();
@@ -164,6 +164,19 @@
       return this;
     }
 
+    function resetGame() {
+      x = canvas.width / 2;
+      y = canvas.height - 50;
+      dx = 4;
+      dy = -4;
+      paddleX = (canvas.width - paddleWidth) / 2;
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          bricks[c][r].status = 1;
+        }
+      }
+    }
+
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawBricks();
@@ -173,25 +186,21 @@
 
       if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
         dx = -dx;
-        playSound(200);
       }
       if (y + dy < ballRadius) {
         dy = -dy;
-        playSound(200);
       } else if (y + dy > canvas.height - ballRadius) {
         if (x > paddleX && x < paddleX + paddleWidth) {
           dy = -dy;
-          playSound(300);
         } else {
-          alert("Game Over");
-          document.location.reload();
+          resetGame();
         }
       }
 
       if (rightPressed && paddleX < canvas.width - paddleWidth) {
-        paddleX += 12;
+        paddleX += 10;
       } else if (leftPressed && paddleX > 0) {
-        paddleX -= 12;
+        paddleX -= 10;
       }
 
       x += dx;
