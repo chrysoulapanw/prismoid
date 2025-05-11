@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Arcanoid Game (Scaled Up)</title>
+  <title>Arcanoid Game (Enhanced)</title>
   <style>
     canvas {
-      background: #000;
+      background: linear-gradient(to bottom, #111, #333);
       display: block;
-      margin: 20px auto;
+      margin: 30px auto;
+      box-shadow: 0 0 20px #000;
+      border-radius: 8px;
     }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas" width="1200" height="800"></canvas>
-
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -31,10 +32,10 @@
     let rightPressed = false;
     let leftPressed = false;
 
-    const brickRowCount = 3;
-    const brickColumnCount = 5;
-    const brickWidth = 190;
-    const brickHeight = 50;
+    const brickRowCount = 5;
+    const brickColumnCount = 7;
+    const brickWidth = 150;
+    const brickHeight = 45;
     const brickPadding = 25;
     const brickOffsetTop = 75;
     const brickOffsetLeft = 75;
@@ -47,6 +48,22 @@
       }
     }
 
+    // Web Audio context
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function playSound(frequency) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
     document.addEventListener("keydown", keyDownHandler, false);
     document.addEventListener("keyup", keyUpHandler, false);
 
@@ -55,6 +72,9 @@
         rightPressed = true;
       } else if (e.key === "Left" || e.key === "ArrowLeft") {
         leftPressed = true;
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume(); // resume sound on user interaction
       }
     }
 
@@ -79,6 +99,7 @@
             ) {
               dy = -dy;
               b.status = 0;
+              playSound(500); // Brick break sound
             }
           }
         }
@@ -86,17 +107,23 @@
     }
 
     function drawBall() {
+      const gradient = ctx.createRadialGradient(x, y, ballRadius * 0.2, x, y, ballRadius);
+      gradient.addColorStop(0, "#fff");
+      gradient.addColorStop(1, "#0095DD");
       ctx.beginPath();
       ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
-      ctx.fillStyle = "#0095DD";
+      ctx.fillStyle = gradient;
       ctx.fill();
       ctx.closePath();
     }
 
     function drawPaddle() {
+      const grad = ctx.createLinearGradient(paddleX, 0, paddleX + paddleWidth, 0);
+      grad.addColorStop(0, "#0ff");
+      grad.addColorStop(1, "#06c");
       ctx.beginPath();
-      ctx.rect(paddleX, canvas.height - paddleHeight, paddleWidth, paddleHeight);
-      ctx.fillStyle = "#0095DD";
+      ctx.roundRect(paddleX, canvas.height - paddleHeight, paddleWidth, paddleHeight, 10);
+      ctx.fillStyle = grad;
       ctx.fill();
       ctx.closePath();
     }
@@ -109,14 +136,32 @@
             const brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
             bricks[c][r].x = brickX;
             bricks[c][r].y = brickY;
+            const grad = ctx.createLinearGradient(brickX, brickY, brickX, brickY + brickHeight);
+            grad.addColorStop(0, "#f55");
+            grad.addColorStop(1, "#800");
             ctx.beginPath();
-            ctx.rect(brickX, brickY, brickWidth, brickHeight);
-            ctx.fillStyle = "#0095DD";
+            ctx.roundRect(brickX, brickY, brickWidth, brickHeight, 10);
+            ctx.fillStyle = grad;
             ctx.fill();
             ctx.closePath();
           }
         }
       }
+    }
+
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      this.beginPath();
+      this.moveTo(x + r, y);
+      this.lineTo(x + w - r, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + r);
+      this.lineTo(x + w, y + h - r);
+      this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      this.lineTo(x + r, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - r);
+      this.lineTo(x, y + r);
+      this.quadraticCurveTo(x, y, x + r, y);
+      this.closePath();
+      return this;
     }
 
     function draw() {
@@ -128,14 +173,18 @@
 
       if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
         dx = -dx;
+        playSound(200);
       }
       if (y + dy < ballRadius) {
         dy = -dy;
+        playSound(200);
       } else if (y + dy > canvas.height - ballRadius) {
         if (x > paddleX && x < paddleX + paddleWidth) {
           dy = -dy;
+          playSound(300);
         } else {
-          document.location.reload(); // Game Over
+          alert("Game Over");
+          document.location.reload();
         }
       }
 
