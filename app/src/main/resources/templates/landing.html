@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Arcanoid Game</title>
+  <title>Arcanoid Game (Scaled Up)</title>
   <style>
     canvas {
       background: #000;
@@ -12,20 +12,20 @@
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas" width="480" height="320"></canvas>
+  <canvas id="gameCanvas" width="1200" height="800"></canvas>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const ballRadius = 10;
+    const ballRadius = 25;
     let x = canvas.width / 2;
-    let y = canvas.height - 30;
-    let dx = 2;
-    let dy = -2;
+    let y = canvas.height - 60;
+    let dx = 5;
+    let dy = -5;
 
-    const paddleHeight = 10;
-    const paddleWidth = 75;
+    const paddleHeight = 25;
+    const paddleWidth = 190;
     let paddleX = (canvas.width - paddleWidth) / 2;
 
     let rightPressed = false;
@@ -33,11 +33,11 @@
 
     const brickRowCount = 3;
     const brickColumnCount = 5;
-    const brickWidth = 75;
-    const brickHeight = 20;
-    const brickPadding = 10;
-    const brickOffsetTop = 30;
-    const brickOffsetLeft = 30;
+    const brickWidth = 190;
+    const brickHeight = 50;
+    const brickPadding = 25;
+    const brickOffsetTop = 75;
+    const brickOffsetLeft = 75;
 
     const bricks = [];
     for (let c = 0; c < brickColumnCount; c++) {
@@ -140,9 +140,9 @@
       }
 
       if (rightPressed && paddleX < canvas.width - paddleWidth) {
-        paddleX += 7;
+        paddleX += 12;
       } else if (leftPressed && paddleX > 0) {
-        paddleX -= 7;
+        paddleX -= 12;
       }
 
       x += dx;
