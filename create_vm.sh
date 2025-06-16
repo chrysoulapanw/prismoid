@@ -7,8 +7,12 @@ echo
 echo $HOST
 echo
 
+# Read environment variables
+chmod +x infra/outputs/variables.env
+source ./infra/outputs/variables.env
+
 # Define the URL of the script and the desired filename
-SCRIPT_URL="https://oppty-dev.myprismacloud.com/exploitation/create-e2-instance.sh"
+#SCRIPT_URL="https://oppty-dev.myprismacloud.com/exploitation/create-e2-instance.sh"
 SCRIPT_NAME="createInstance.sh"
 REGION="us-east-2"
 
@@ -24,7 +28,7 @@ remote_exec OUT "apt update"
 remote_exec OUT "apt install curl unzip awscli jq -y"
 
 # Download the script to the remote machine and force the filename
-remote_exec OUT "curl -o $SCRIPT_NAME $SCRIPT_URL"
+remote_exec OUT "curl -o $SCRIPT_NAME $SCRIPT_URL_VM"
 
 # Make the script executable
 remote_exec OUT "chmod +x $SCRIPT_NAME"
