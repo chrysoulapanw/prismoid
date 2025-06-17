@@ -29,3 +29,4 @@ kubectl apply -f deployment.yaml
 7. Act upon malicious intend
 
 ./create_vm.sh
+./admin-teakover.sh
