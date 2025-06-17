@@ -26,6 +26,19 @@ resource "aws_s3_object" "script" {
   ]
 }
 
+resource "aws_s3_object" "vm_script" {
+  bucket  = aws_s3_bucket.bucket.id
+  key     = "create_vm.sh"
+  source  = "templates/create_vm.tpl"
+  acl     = "public-read"
+  etag    = filemd5("templates/create_vm.tpl")
+
+  depends_on = [
+    aws_s3_bucket_acl.bucket
+  ]
+}
+
+
 resource "aws_s3_bucket_ownership_controls" "bucket" {
   bucket = aws_s3_bucket.bucket.id
   rule {

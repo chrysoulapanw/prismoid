@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Namespaces where you want to delete pods
-namespaces=("app1" "app2")
+namespaces=("app1")
 
 for ns in "${namespaces[@]}"; do
   echo "Deleting all pods in namespace: $ns"

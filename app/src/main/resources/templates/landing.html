@@ -1,83 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+  <meta charset="UTF-8">
+  <title>Arcanoid Game (Framed)</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #2c2c2c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
 
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
+    .frame {
+      padding: 20px;
+      background: #654321;
+      border: 10px solid #3e2b1a;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), inset 0 0 10px #000;
+      border-radius: 12px;
+    }
 
-  <title>Magical Master Inc - Rabbits in a Hat</title>
-
-  <!-- Bootstrap core CSS -->
-  <link href="/app/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Custom fonts for this template -->
-  <link href="https://fonts.googleapis.com/css?family=Catamaran:100,200,300,400,500,600,700,800,900" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Lato:100,100i,300,300i,400,400i,700,700i,900,900i" rel="stylesheet">
-
-  <!-- Custom styles for this template -->
-  <link href="/app/css/one-page-wonder.min.css" rel="stylesheet">
-
+    canvas {
+      background: linear-gradient(to bottom, #111, #333);
+      display: block;
+      border-radius: 8px;
+      box-shadow: inset 0 0 12px #000;
+    }
+  </style>
 </head>
-
 <body>
+  <div class="frame">
+    <canvas id="gameCanvas" width="960" height="640"></canvas>
+  </div>
 
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
-    <div class="container">
-      <a class="navbar-brand" href="#">Magical Master Inc</a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-    </div>
-  </nav>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-  <header class="masthead text-center text-white">
-    <div class="masthead-content">
-      <div class="container">
-        <h1 class="masthead-heading mb-0">Bringing Magic to Life</h1>
-        <h2 class="masthead-subheading mb-0">Magical Master Inc sells the finest rabbits in a hat for all your magical needs.</h2>
-        <a href="?param='SELECT * FROM USERS;'" class="btn btn-primary btn-xl rounded-pill mt-5">Learn More</a>
-      </div>
-    </div>
-    <div class="bg-circle-1 bg-circle"></div>
-    <div class="bg-circle-2 bg-circle"></div>
-    <div class="bg-circle-3 bg-circle"></div>
-    <div class="bg-circle-4 bg-circle"></div>
-  </header>
+    const ballRadius = 20;
+    let x = canvas.width / 2;
+    let y = canvas.height - 50;
+    let dx = 4;
+    let dy = -4;
 
-  <section>
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-lg-6 order-lg-2">
-          <div class="p-5">
-            <img class="img-fluid rounded-circle" src="img/01.jpg" alt="">
-          </div>
-        </div>
-        <div class="col-lg-6 order-lg-1">
-          <div class="p-5">
-            <h2 class="display-4">Experience the Magic...</h2>
-            <p>Our rabbits are trained to perform magic tricks and bring joy to all audiences. Perfect for magicians of all levels, our products are guaranteed to amaze.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    const paddleHeight = 20;
+    const paddleWidth = 150;
+    let paddleX = (canvas.width - paddleWidth) / 2;
 
-  <!-- Footer -->
-  <footer class="py-5 bg-black">
-    <div class="container">
-      <p class="m-0 text-center text-white small">Copyright &copy; Magical Master Inc 2024</p>
-    </div>
-    <!-- /.container -->
-  </footer>
+    let rightPressed = false;
+    let leftPressed = false;
 
-  <!-- Bootstrap core JavaScript -->
-  <script src="/app/vendor/jquery/jquery.min.js"></script>
-  <script src="/app/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    const brickRowCount = 5;
+    const brickColumnCount = 6;
+    const brickWidth = 130;
+    const brickHeight = 40;
+    const brickPadding = 20;
+    const brickOffsetTop = 60;
+    const brickOffsetLeft = 50;
 
+    const bricks = [];
+    for (let c = 0; c < brickColumnCount; c++) {
+      bricks[c] = [];
+      for (let r = 0; r < brickRowCount; r++) {
+        bricks[c][r] = { x: 0, y: 0, status: 1 };
+      }
+    }
+
+    document.addEventListener("keydown", keyDownHandler, false);
+    document.addEventListener("keyup", keyUpHandler, false);
+
+    function keyDownHandler(e) {
+      if (e.key === "Right" || e.key === "ArrowRight") {
+        rightPressed = true;
+      } else if (e.key === "Left" || e.key === "ArrowLeft") {
+        leftPressed = true;
+      }
+    }
+
+    function keyUpHandler(e) {
+      if (e.key === "Right" || e.key === "ArrowRight") {
+        rightPressed = false;
+      } else if (e.key === "Left" || e.key === "ArrowLeft") {
+        leftPressed = false;
+      }
+    }
+
+    function collisionDetection() {
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          const b = bricks[c][r];
+          if (b.status === 1) {
+            if (
+              x > b.x &&
+              x < b.x + brickWidth &&
+              y > b.y &&
+              y < b.y + brickHeight
+            ) {
+              dy = -dy;
+              b.status = 0;
+            }
+          }
+        }
+      }
+    }
+
+    function drawBall() {
+      const gradient = ctx.createRadialGradient(x, y, ballRadius * 0.2, x, y, ballRadius);
+      gradient.addColorStop(0, "#fff");
+      gradient.addColorStop(1, "#0095DD");
+      ctx.beginPath();
+      ctx.arc(x, y, ballRadius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function drawPaddle() {
+      const grad = ctx.createLinearGradient(paddleX, 0, paddleX + paddleWidth, 0);
+      grad.addColorStop(0, "#0ff");
+      grad.addColorStop(1, "#06c");
+      ctx.beginPath();
+      ctx.roundRect(paddleX, canvas.height - paddleHeight, paddleWidth, paddleHeight, 10);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function drawBricks() {
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          if (bricks[c][r].status === 1) {
+            const brickX = c * (brickWidth + brickPadding) + brickOffsetLeft;
+            const brickY = r * (brickHeight + brickPadding) + brickOffsetTop;
+            bricks[c][r].x = brickX;
+            bricks[c][r].y = brickY;
+            const grad = ctx.createLinearGradient(brickX, brickY, brickX, brickY + brickHeight);
+            grad.addColorStop(0, "#f55");
+            grad.addColorStop(1, "#800");
+            ctx.beginPath();
+            ctx.roundRect(brickX, brickY, brickWidth, brickHeight, 8);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.closePath();
+          }
+        }
+      }
+    }
+
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      this.beginPath();
+      this.moveTo(x + r, y);
+      this.lineTo(x + w - r, y);
+      this.quadraticCurveTo(x + w, y, x + w, y + r);
+      this.lineTo(x + w, y + h - r);
+      this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      this.lineTo(x + r, y + h);
+      this.quadraticCurveTo(x, y + h, x, y + h - r);
+      this.lineTo(x, y + r);
+      this.quadraticCurveTo(x, y, x + r, y);
+      this.closePath();
+      return this;
+    }
+
+    function resetGame() {
+      x = canvas.width / 2;
+      y = canvas.height - 50;
+      dx = 4;
+      dy = -4;
+      paddleX = (canvas.width - paddleWidth) / 2;
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          bricks[c][r].status = 1;
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBricks();
+      drawBall();
+      drawPaddle();
+      collisionDetection();
+
+      if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
+        dx = -dx;
+      }
+      if (y + dy < ballRadius) {
+        dy = -dy;
+      } else if (y + dy > canvas.height - ballRadius) {
+        if (x > paddleX && x < paddleX + paddleWidth) {
+          dy = -dy;
+        } else {
+          resetGame();
+        }
+      }
+
+      if (rightPressed && paddleX < canvas.width - paddleWidth) {
+        paddleX += 10;
+      } else if (leftPressed && paddleX > 0) {
+        paddleX -= 10;
+      }
+
+      x += dx;
+      y += dy;
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
 </body>
-
 </html>

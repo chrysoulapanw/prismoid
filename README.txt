@@ -20,17 +20,13 @@ terraform apply
 cd deployment
 kubectl apply -f deployment.yaml
 
-5. Export host name (this will add your application exposed LB address as HOST in your local machine). Exploitation uses $HOST, hence this is required.
+5. Go to app on a browser with appending service endpoint (Load Balancer Address) with  /app
 
-export HOST=$(kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
-export HOST2=$(kubectl get svc app2-java-vuln-app-service -n app2 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
-
-6. Go to app on a browser with appending service endpoint (Load Balancer Address) with  /app
-
-7. Exploit web app
+6. Exploit web app
 
 ./exploit.sh
 
-8. Act upon malicious intend
+7. Act upon malicious intend
 
-./create_vm.sh
+./create_vm.sh to Create Rogue VM
+./admin-takeover.sh to overtake cloud account by creating new admin user
