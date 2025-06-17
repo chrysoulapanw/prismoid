@@ -42,7 +42,7 @@ kubectl apply -f deployment.yaml
 # 6. Access the Web Application
 # Get Load Balancer DNS:
 kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' | awk '{print "http://" $0 "/app"}'
-# Then open the link
+# Then open the link (keep in mind that it may take up to 1 min, while DNS address is propagated and URL is accessible)
 
 # 7. Exploit the Web App
 ./exploit.sh
