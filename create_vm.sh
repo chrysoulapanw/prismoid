@@ -24,8 +24,13 @@ remote_exec () {
     echo
 }
 
-remote_exec OUT "apt update"
-remote_exec OUT "apt install curl unzip awscli jq -y"
+#remote_exec OUT "apt update"
+#remote_exec OUT "apt install curl unzip awscli jq -y"
+
+remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install curl -y"
+remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install unzip -y"
+remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install awscli -y"
+remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install jq -y"
 
 # Download the script to the remote machine and force the filename
 remote_exec OUT "curl -o $SCRIPT_NAME $SCRIPT_URL_VM"
