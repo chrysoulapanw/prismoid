@@ -35,7 +35,6 @@ remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecu
 
 # Download the script to the remote machine and force the filename
 remote_exec OUT "curl -o $SCRIPT_NAME $SCRIPT_URL_VM"
-remote_exec OUT "sed -i 's/\r$//' $SCRIPT_NAME"
 
 # Make the script executable
 remote_exec OUT "chmod +x $SCRIPT_NAME"
