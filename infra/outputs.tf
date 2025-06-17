@@ -1,8 +1,6 @@
 #########
 # Output Configuration
 
-
-# Output for IAM user script URL
 output "script_url" {
   value = "https://${aws_s3_object.script.bucket}.s3.${data.aws_region.current.name}.amazonaws.com/${aws_s3_object.script.key}"
 }

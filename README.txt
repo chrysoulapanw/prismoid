@@ -28,5 +28,4 @@ kubectl apply -f deployment.yaml
 
 7. Act upon malicious intend
 
-./create_vm.sh to Create Rogue VM
-./admin-takeover.sh to overtake cloud account by creating new admin user
+./create_vm.sh
