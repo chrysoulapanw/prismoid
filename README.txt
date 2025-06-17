@@ -1,32 +1,52 @@
-Pre-requisite: No Default VPC exists. You can delete deafult VPC in us-east-2 before running this demo.
-This code also assumes usage of us-east-2 (Ohio) region of AWS.
+# 🛡️ Cloud Security Demo: EKS + CDR + Vulnerable App
 
-1. Deploy infrastructure
+This demo sets up a simulated cloud environment in AWS to demonstrate detection and response capabilities using a custom vulnerable web application and simulated attacker behavior.
 
+---
+
+## 📍 Overview
+
+This demo includes:
+
+- AWS EKS cluster provisioned with Terraform  
+- CI/CD pipeline to build and push a vulnerable container image to ECR  
+- CDR (Cloud Detection & Response) agent deployment  
+- A deliberately exploitable web app  
+- Simulated attacker scripts
+
+> **Region:** `us-east-2 (Ohio)`  
+> **Important:** The **default VPC must be deleted** in this region before beginning.
+
+---
+
+## ⚙️ Deployment & Execution Instructions
+
+```bash
+# 1. Deploy Infrastructure
 cd infra
 terraform init
 terraform apply
 
-2. Update kubeconfig on local machine
-
+# 2. Update kubeconfig on local machine
 ./kubupdate.sh
 
-2. Deploy Prisma Defender
+# 3. Deploy CDR Agent
+# Use your Cortex Cloud CDR deployment instructions
 
-3. Run CI/CD Pipeline to build container and push to ECR
+# 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
 
-4. Deploy application, while adjusting ECR address as per your environment and account ID.
-
+# 5. Deploy the Application (update image in deployment.yaml first)
 cd deployment
 kubectl apply -f deployment.yaml
 
-5. Go to app on a browser with appending service endpoint (Load Balancer Address) with  /app
+# 6. Access the Web Application
+# Get Load Balancer DNS:
+kubectl get svc -A
+# Then open: http://<load-balancer-dns>/app
 
-6. Exploit web app
-
+# 7. Exploit the Web App
 ./exploit.sh
 
-7. Act upon malicious intend
-
+# 8. Simulate Malicious Intent
 ./create_vm.sh
-./admin-teakover.sh
+./admin-takeover.sh
