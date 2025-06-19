@@ -10,7 +10,7 @@ This demo includes:
 
 - AWS EKS cluster provisioned with Terraform  
 - CI/CD pipeline to build and push a vulnerable container image to ECR  
-- CDR (Cloud Detection & Response) agent deployment  
+- CDR (Cloud Detection & Response) can be used as an option 
 - A deliberately exploitable web app  
 - Simulated attacker scripts
 
