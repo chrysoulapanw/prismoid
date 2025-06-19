@@ -36,7 +36,7 @@ terraform apply
 
 # 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
 
-# 5. Deploy the Application (update image in deployment.yaml first)
+# 5. Deploy the Application (update registry/repository%image in deployment.yaml first)
 cd deployment
 kubectl apply -f deployment.yaml
 
