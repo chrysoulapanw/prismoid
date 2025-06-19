@@ -1,6 +1,5 @@
 #!/bin/bash
 
-
 # Check if the region argument is provided
 if [ -z "$1" ]; then
   echo "Usage: $0 <region>"
@@ -18,7 +17,6 @@ USER_DATA=$(base64 << EOF
 apt-get update -y
 EOF
 )
-
 
 # Fetching AWS resource identifiers
 SUBNET_ID=$(aws ec2 describe-subnets --query 'Subnets[0].SubnetId' --output text --region $REGION)
