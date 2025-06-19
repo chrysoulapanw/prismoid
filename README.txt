@@ -51,3 +51,13 @@ kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBal
 # 8. Simulate Malicious Intent
 ./create_vm.sh
 ./admin-takeover.sh
+
+# 8. Clean up 
+
+Delete created VM (if you used ./create_vm.sh and Keys)
+Delete IAM used (if you used ./admin_takover.sh)
+cd deployment
+kubectl delete -f deployment.yaml
+cd ..
+cd infra
+terraform destroy
