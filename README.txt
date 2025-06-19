@@ -48,7 +48,13 @@ cd deployment
 ./create_vm.sh
 ./admin-takeover.sh
 
-# 8. Clean up 
+# 8. If you want to rerun exploitationa and acting on malicious activities do the following:
+
+Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
+Delete IAM used (if you used ./admin_takover.sh)
+./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
+
+# 9. Clean up 
 
 Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 Delete IAM used (if you used ./admin_takover.sh)
