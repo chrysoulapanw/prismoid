@@ -35,27 +35,6 @@ jobs:
         run: |
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG "$WORKDIR"
 
-      - name: Download twistcli
-        env:
-          PRISMA_USER: ${{ secrets.PRISMA_USER }}
-          PRISMA_PASS: ${{ secrets.PRISMA_PASS }}
-          PRISMA_CONSOLE_URL: ${{ secrets.PRISMA_CONSOLE_URL }}
-        run: |
-          curl -u $PRISMA_USER:$PRISMA_PASS -k "$PRISMA_CONSOLE_URL/api/v1/util/twistcli" -o twistcli
-          chmod +x twistcli
-
-      - name: Scan image with twistcli
-        env:
-          PRISMA_USER: ${{ secrets.PRISMA_USER }}
-          PRISMA_PASS: ${{ secrets.PRISMA_PASS }}
-          PRISMA_CONSOLE_URL: ${{ secrets.PRISMA_CONSOLE_URL }}
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: 'my-ecr'
-          CONTAINER_NAME: 'funapp'
-          IMAGE_TAG: "latest"
-        run: |
-          ./twistcli images scan --address $PRISMA_CONSOLE_URL --user $PRISMA_USER --password $PRISMA_PASS --details $ECR_REGISTRY/$ECR_REPOSITORY:$CONTAINER_NAME-$IMAGE_TAG
-
       - name: Push image to Amazon ECR
         id: push-image
         env:

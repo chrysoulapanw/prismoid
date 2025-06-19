@@ -16,6 +16,7 @@ This demo includes:
 
 > **Region:** `us-east-2 (Ohio)`  
 > **Important:** The **default VPC must be deleted** in this region before beginning.
+> ** To delte default VPC use delete_default_vpc.sh
 
 ---
 
