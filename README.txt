@@ -38,23 +38,19 @@ terraform apply
 
 # 5. Deploy the Application (update registry/repository%image in deployment.yaml first)
 cd deployment
-kubectl apply -f deployment.yaml
-
-# 6. Access the Web Application
-# Get Load Balancer DNS:
-kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' | awk '{print "http://" $0 "/app"}'
+./autodeploy.sh
 # Then open the link (keep in mind that it may take up to 1 min, while DNS address is propagated and URL is accessible)
 
-# 7. Exploit the Web App
+# 6. Exploit the Web App
 ./exploit.sh
 
-# 8. Simulate Malicious Intent
+# 7. Simulate Malicious Intent
 ./create_vm.sh
 ./admin-takeover.sh
 
 # 8. Clean up 
 
-Delete created VM (if you used ./create_vm.sh and Keys)
+Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 Delete IAM used (if you used ./admin_takover.sh)
 cd deployment
 kubectl delete -f deployment.yaml

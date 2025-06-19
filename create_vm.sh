@@ -44,4 +44,39 @@ remote_exec OUT "chmod +x $SCRIPT_NAME"
 # Confirm the script is now executable
 remote_exec OUT "./$SCRIPT_NAME $REGION"
 
-echo "$OUT"
+# Extract IP and RSA Key from output
+OUT_IP=$(echo "$OUT" | grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}' | head -n 1)
+OUT_KEY=$(echo "$OUT" | awk '/-----BEGIN RSA PRIVATE KEY-----/,/-----END RSA PRIVATE KEY-----/')
+
+# Display clean output
+echo
+echo -e "\e[1;32m[+] EC2 Instance successfully created!\e[0m"
+echo
+echo -e "\e[1mPublic IP Address:\e[0m \e[4m${OUT_IP}\e[0m"
+echo
+echo -e "\e[1mPrivate SSH Key:\e[0m (save this securely)"
+echo
+echo "$OUT_KEY"
+
+# Optional: Save key to a file
+PEM_FILE="my-key-$(date +%Y%m%d_%H%M%S).pem"
+echo "$OUT_KEY" > "$PEM_FILE"
+chmod 600 "$PEM_FILE"
+
+echo
+echo -e "\e[1;33m[+] Private key saved to:\e[0m $PEM_FILE"
+echo
+
+# Show SSH instruction
+echo -e "\e[1;36mYou can now connect to your EC2 instance using the following command:\e[0m"
+echo
+echo -e "\e[1;37mssh -i $PEM_FILE ubuntu@${OUT_IP}\e[0m"
+echo
+
+# Show SCP instruction
+echo -e "\e[1;36mTo copy 'miner.sh' to the EC2 instance:\e[0m"
+echo
+echo -e "\e[1;37mscp -i $PEM_FILE miner.sh ubuntu@${OUT_IP}:/home/ubuntu/\e[0m"
+echo
+
+#echo "$OUT"
