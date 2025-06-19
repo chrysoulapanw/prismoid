@@ -32,9 +32,11 @@ remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecu
 remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install unzip -y"
 remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install awscli -y"
 remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install jq -y"
+remote_exec OUT "apt -o Acquire::Check-Valid-Until=false -o Acquire::AllowInsecureRepositories=true -o APT::Get::AllowUnauthenticated=true install dos2unix -y"
 
 # Download the script to the remote machine and force the filename
 remote_exec OUT "curl -o $SCRIPT_NAME $SCRIPT_URL_VM"
+remote_exec OUT "dos2unix createInstance.sh"
 
 # Make the script executable
 remote_exec OUT "chmod +x $SCRIPT_NAME"
