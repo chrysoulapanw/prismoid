@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Arcanoid Game (Framed)</title>
+  <title>Arkanoid Game</title>
   <style>
     body {
       margin: 0;
@@ -12,6 +12,7 @@
       align-items: center;
       justify-content: center;
       height: 100vh;
+      font-family: sans-serif;
     }
 
     .frame {
@@ -38,6 +39,9 @@
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
+
+    let userName = prompt("Enter your name:");
+    let score = 0;
 
     const ballRadius = 20;
     let x = canvas.width / 2;
@@ -92,17 +96,30 @@
         for (let r = 0; r < brickRowCount; r++) {
           const b = bricks[c][r];
           if (b.status === 1) {
-            if (
-              x > b.x &&
-              x < b.x + brickWidth &&
-              y > b.y &&
-              y < b.y + brickHeight
-            ) {
+            if (x > b.x && x < b.x + brickWidth && y > b.y && y < b.y + brickHeight) {
               dy = -dy;
               b.status = 0;
+              score += 10;
+              checkWin();
             }
           }
         }
+      }
+    }
+
+    function checkWin() {
+      let allCleared = true;
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          if (bricks[c][r].status === 1) {
+            allCleared = false;
+          }
+        }
+      }
+      if (allCleared) {
+        sendScoreToDB();
+        alert("🎉 You Win!");
+        resetGame();
       }
     }
 
@@ -162,9 +179,25 @@
       this.quadraticCurveTo(x, y, x + r, y);
       this.closePath();
       return this;
+    };
+
+    function sendScoreToDB() {
+      fetch("https://https://mki9cxo3qi.execute-api.us-east-2.amazonaws.com/score", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user: userName, score: score })
+      }).then(res => {
+        if (res.ok) {
+          console.log("Score submitted successfully.");
+        } else {
+          console.error("Failed to submit score.");
+        }
+      }).catch(err => console.error("Error sending score:", err));
     }
 
     function resetGame() {
+      sendScoreToDB();
+      score = 0;
       x = canvas.width / 2;
       y = canvas.height - 50;
       dx = 4;
@@ -193,6 +226,7 @@
         if (x > paddleX && x < paddleX + paddleWidth) {
           dy = -dy;
         } else {
+          alert("😢 Game Over");
           resetGame();
         }
       }
