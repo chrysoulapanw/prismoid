@@ -42,6 +42,9 @@
 
     let userName = prompt("Enter your name:");
     let score = 0;
+    let gameOver = false;
+    let showScoreCard = false;
+    let scores = [];
 
     const ballRadius = 20;
     let x = canvas.width / 2;
@@ -76,19 +79,13 @@
     document.addEventListener("keyup", keyUpHandler, false);
 
     function keyDownHandler(e) {
-      if (e.key === "Right" || e.key === "ArrowRight") {
-        rightPressed = true;
-      } else if (e.key === "Left" || e.key === "ArrowLeft") {
-        leftPressed = true;
-      }
+      if (e.key === "Right" || e.key === "ArrowRight") rightPressed = true;
+      else if (e.key === "Left" || e.key === "ArrowLeft") leftPressed = true;
     }
 
     function keyUpHandler(e) {
-      if (e.key === "Right" || e.key === "ArrowRight") {
-        rightPressed = false;
-      } else if (e.key === "Left" || e.key === "ArrowLeft") {
-        leftPressed = false;
-      }
+      if (e.key === "Right" || e.key === "ArrowRight") rightPressed = false;
+      else if (e.key === "Left" || e.key === "ArrowLeft") leftPressed = false;
     }
 
     function collisionDetection() {
@@ -111,9 +108,7 @@
       let allCleared = true;
       for (let c = 0; c < brickColumnCount; c++) {
         for (let r = 0; r < brickRowCount; r++) {
-          if (bricks[c][r].status === 1) {
-            allCleared = false;
-          }
+          if (bricks[c][r].status === 1) allCleared = false;
         }
       }
       if (allCleared) {
@@ -182,21 +177,73 @@
     };
 
     function sendScoreToDB() {
-      fetch("https://https://mki9cxo3qi.execute-api.us-east-2.amazonaws.com/score", {
+      fetch("https://7gir84gdh4.execute-api.us-east-2.amazonaws.com/score", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ user: userName, score: score })
-      }).then(res => {
-        if (res.ok) {
-          console.log("Score submitted successfully.");
-        } else {
-          console.error("Failed to submit score.");
-        }
-      }).catch(err => console.error("Error sending score:", err));
+      });
     }
 
-    function resetGame() {
-      sendScoreToDB();
+    function fetchScores() {
+      fetch("https://7gir84gdh4.execute-api.us-east-2.amazonaws.com/score")
+        .then(res => res.json())
+        .then(data => {
+          scores = data.scores || [];
+        });
+    }
+
+    function drawScoreCard() {
+      ctx.fillStyle = "rgba(0,0,0,0.7)";
+      ctx.fillRect(canvas.width / 2 - 200, canvas.height / 2 - 120, 400, 220);
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "24px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("🎮 Game Over", canvas.width / 2, canvas.height / 2 - 50);
+      ctx.fillText(`Player: ${userName}`, canvas.width / 2, canvas.height / 2 - 10);
+      ctx.fillText(`Score: ${score}`, canvas.width / 2, canvas.height / 2 + 30);
+
+      drawRestartButton();
+      drawScoreboard();
+    }
+
+    function drawRestartButton() {
+      const x = canvas.width / 2 - 70;
+      const y = canvas.height / 2 + 60;
+      ctx.fillStyle = "#444";
+      ctx.fillRect(x, y, 140, 40);
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(x, y, 140, 40);
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px Arial";
+      ctx.fillText("Restart", canvas.width / 2, y + 27);
+      canvas.addEventListener("click", handleRestartClick);
+    }
+
+    function handleRestartClick(e) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const x = canvas.width / 2 - 70;
+      const y = canvas.height / 2 + 60;
+
+      if (mx >= x && mx <= x + 140 && my >= y && my <= y + 40) {
+        startNewGame();
+        canvas.removeEventListener("click", handleRestartClick);
+      }
+    }
+
+    function drawScoreboard() {
+      ctx.fillStyle = "#fff";
+      ctx.font = "16px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("Top Scores:", 30, 40);
+      scores.slice(0, 5).forEach((s, i) => {
+        ctx.fillText(`${i + 1}. ${s.user} - ${s.score}`, 30, 60 + i * 20);
+      });
+    }
+
+    function startNewGame() {
       score = 0;
       x = canvas.width / 2;
       y = canvas.height - 50;
@@ -208,6 +255,8 @@
           bricks[c][r].status = 1;
         }
       }
+      gameOver = false;
+      showScoreCard = false;
     }
 
     function draw() {
@@ -217,31 +266,31 @@
       drawPaddle();
       collisionDetection();
 
-      if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
-        dx = -dx;
-      }
-      if (y + dy < ballRadius) {
-        dy = -dy;
-      } else if (y + dy > canvas.height - ballRadius) {
-        if (x > paddleX && x < paddleX + paddleWidth) {
-          dy = -dy;
-        } else {
-          alert("😢 Game Over");
-          resetGame();
+      if (!gameOver) {
+        if (x + dx > canvas.width - ballRadius || x + dx < ballRadius) dx = -dx;
+        if (y + dy < ballRadius) dy = -dy;
+        else if (y + dy > canvas.height - ballRadius) {
+          if (x > paddleX && x < paddleX + paddleWidth) dy = -dy;
+          else {
+            sendScoreToDB();
+            fetchScores();
+            gameOver = true;
+            showScoreCard = true;
+          }
         }
+
+        if (rightPressed && paddleX < canvas.width - paddleWidth) paddleX += 10;
+        else if (leftPressed && paddleX > 0) paddleX -= 10;
+
+        x += dx;
+        y += dy;
       }
 
-      if (rightPressed && paddleX < canvas.width - paddleWidth) {
-        paddleX += 10;
-      } else if (leftPressed && paddleX > 0) {
-        paddleX -= 10;
-      }
-
-      x += dx;
-      y += dy;
+      if (showScoreCard) drawScoreCard();
       requestAnimationFrame(draw);
     }
 
+    fetchScores();
     draw();
   </script>
 </body>
