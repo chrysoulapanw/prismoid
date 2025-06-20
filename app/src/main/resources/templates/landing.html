@@ -169,20 +169,30 @@
 
     function sendScoreToDB() {
       const payload = { user: userName, score: score };
-      console.log("Submitting score to API:", payload);
+
+      console.log("➡️ Sending score to API:", payload);
 
       fetch(API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(payload)
       })
-        .then(async res => {
-          const text = await res.text();
-          console.log("POST Response:", text);
-        })
-        .catch(err => console.error("Submit error:", err));
-    }
+      .then(async res => {
+        const body = await res.text();
+        console.log("⬅️ Response status:", res.status);
+        console.log("⬅️ Response body:", body);
 
+        if (!res.ok) {
+          throw new Error(`❌ Failed to submit score: ${res.status}`);
+        }
+      })
+      .catch(err => {
+        console.error("❌ Error submitting score:", err);
+      });
+    }
     function fetchScores() {
       fetch(API_URL)
         .then(res => res.json())
