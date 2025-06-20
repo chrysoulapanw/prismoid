@@ -34,7 +34,7 @@ terraform apply
 # 3. Deploy CDR Agent
 # Use your Cortex Cloud CDR deployment instructions
 
-# 4. Run ./replace_url.sh to provide proper API GW link to application. Commit the code to GitHub.
+# 4. Run ./replace_url.sh to provide proper API GW link to application (const API_URL = "REPLACE_WITH_YOUR_API/score" line in ./app/src/main/resources/templates/landing.html). Commit the code to GitHub.
 
 # 5. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
 
