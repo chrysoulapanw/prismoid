@@ -21,6 +21,7 @@
       border: 10px solid #3e2b1a;
       box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), inset 0 0 10px #000;
       border-radius: 12px;
+      position: relative;
     }
 
     canvas {
@@ -30,66 +31,78 @@
       box-shadow: inset 0 0 12px #000;
     }
 
-    #startScreen, #countdownOverlay {
+    #usernameOverlay {
       position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      font-family: sans-serif;
-      z-index: 1000;
-    }
-
-    #startScreen {
-      background: rgba(0, 0, 0, 0.85);
-      color: white;
-    }
-
-    #startScreen input {
-      padding: 10px;
-      font-size: 18px;
-    }
-
-    #startScreen button {
-      margin-top: 20px;
-      padding: 10px 20px;
-      font-size: 18px;
-    }
-
-    #countdownOverlay {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
       background: rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    #usernameInput {
+      padding: 8px;
+      width: 200px;
+      font-size: 16px;
+    }
+
+    #startButton {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 10px;
+      background: #28a745;
+      border: none;
       color: white;
-      font-size: 100px;
-      display: none;
+      cursor: pointer;
+    }
+
+    #startButton:hover {
+      background: #218838;
     }
   </style>
 </head>
 <body>
-  <div id="startScreen">
-    <h1>Enter Your Name</h1>
-    <input type="text" id="usernameInput" placeholder="Your name...">
-    <button onclick="startGame()">Start Game</button>
-  </div>
-
-  <div id="countdownOverlay">
-    <div id="countdownText">3</div>
-  </div>
-
   <div class="frame">
     <canvas id="gameCanvas" width="960" height="640"></canvas>
+
+    <div id="usernameOverlay">
+      <h2 style="color: white">Enter Your Name</h2>
+      <input type="text" id="usernameInput" placeholder="Your name" />
+      <br />
+      <button id="startButton">Start Game</button>
+    </div>
   </div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
+    const API_URL = "https://esia0h4vl2.execute-api.us-east-2.amazonaws.com/score"; // <-- replace this
+
     let userName = "";
     let score = 0;
+    let gameStarted = false;
     let gameOver = false;
     let showScoreCard = false;
     let scores = [];
+
+    // DOM Elements
+    const usernameOverlay = document.getElementById("usernameOverlay");
+    const usernameInput = document.getElementById("usernameInput");
+    const startButton = document.getElementById("startButton");
+
+    startButton.addEventListener("click", () => {
+      const inputVal = usernameInput.value.trim();
+      if (inputVal) {
+        userName = inputVal;
+        usernameOverlay.style.display = "none";
+        gameStarted = true;
+        fetchScores();
+        draw();
+      }
+    });
 
     const ballRadius = 20;
     let x = canvas.width / 2;
@@ -122,36 +135,6 @@
 
     document.addEventListener("keydown", keyDownHandler, false);
     document.addEventListener("keyup", keyUpHandler, false);
-
-    function startGame() {
-      const input = document.getElementById("usernameInput");
-      userName = input.value.trim() || "Anonymous";
-      document.getElementById("startScreen").style.display = "none";
-      startCountdown();
-    }
-
-    function startCountdown() {
-      const overlay = document.getElementById("countdownOverlay");
-      const text = document.getElementById("countdownText");
-      let counter = 3;
-
-      overlay.style.display = "flex";
-      text.textContent = counter;
-
-      const interval = setInterval(() => {
-        counter--;
-        if (counter > 0) {
-          text.textContent = counter;
-        } else if (counter === 0) {
-          text.textContent = "Go!";
-        } else {
-          clearInterval(interval);
-          overlay.style.display = "none";
-          fetchScores();
-          draw();
-        }
-      }, 1000);
-    }
 
     function keyDownHandler(e) {
       if (e.key === "Right" || e.key === "ArrowRight") rightPressed = true;
@@ -191,6 +174,87 @@
         alert("🎉 You Win!");
         resetGame();
       }
+    }
+
+    function sendScoreToDB() {
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user: userName, score: score })
+      })
+      .then(res => res.json())
+      .then(data => console.log("Score submitted:", data))
+      .catch(err => console.error("Submit error:", err));
+    }
+
+    function fetchScores() {
+      fetch(API_URL)
+        .then(res => res.json())
+        .then(data => {
+          scores = data.scores || [];
+        })
+        .catch(err => console.error("Score fetch error:", err));
+    }
+
+    function drawScoreCard() {
+      ctx.fillStyle = "rgba(0,0,0,0.7)";
+      ctx.fillRect(canvas.width / 2 - 200, canvas.height / 2 - 150, 400, 260);
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "24px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("🎮 Game Over", canvas.width / 2, canvas.height / 2 - 70);
+      ctx.fillText(`Player: ${userName}`, canvas.width / 2, canvas.height / 2 - 30);
+      ctx.fillText(`Your Score: ${score}`, canvas.width / 2, canvas.height / 2 + 10);
+
+      ctx.fillText("🏆 Top 3 Scores", canvas.width / 2, canvas.height / 2 + 50);
+      scores.slice(0, 3).forEach((s, i) => {
+        ctx.fillText(`${i + 1}. ${s.user} - ${s.score}`, canvas.width / 2, canvas.height / 2 + 90 + i * 30);
+      });
+
+      drawRestartButton();
+    }
+
+    function drawRestartButton() {
+      const x = canvas.width / 2 - 70;
+      const y = canvas.height / 2 + 180;
+      ctx.fillStyle = "#444";
+      ctx.fillRect(x, y, 140, 40);
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(x, y, 140, 40);
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px Arial";
+      ctx.fillText("Restart", canvas.width / 2, y + 27);
+      canvas.addEventListener("click", handleRestartClick);
+    }
+
+    function handleRestartClick(e) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const x = canvas.width / 2 - 70;
+      const y = canvas.height / 2 + 180;
+
+      if (mx >= x && mx <= x + 140 && my >= y && my <= y + 40) {
+        startNewGame();
+        canvas.removeEventListener("click", handleRestartClick);
+      }
+    }
+
+    function startNewGame() {
+      score = 0;
+      x = canvas.width / 2;
+      y = canvas.height - 50;
+      dx = 4;
+      dy = -4;
+      paddleX = (canvas.width - paddleWidth) / 2;
+      for (let c = 0; c < brickColumnCount; c++) {
+        for (let r = 0; r < brickRowCount; r++) {
+          bricks[c][r].status = 1;
+        }
+      }
+      gameOver = false;
+      showScoreCard = false;
     }
 
     function drawBall() {
@@ -251,90 +315,6 @@
       return this;
     };
 
-    function sendScoreToDB() {
-      fetch("https://esia0h4vl2.execute-api.us-east-2.amazonaws.com/score", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: userName, score: score })
-      });
-    }
-
-    function fetchScores() {
-      fetch("https://esia0h4vl2.execute-api.us-east-2.amazonaws.com/score")
-        .then(res => res.json())
-        .then(data => {
-          scores = data.scores || [];
-        });
-    }
-
-    function drawScoreCard() {
-      ctx.fillStyle = "rgba(0,0,0,0.7)";
-      ctx.fillRect(canvas.width / 2 - 200, canvas.height / 2 - 150, 400, 300);
-
-      ctx.fillStyle = "#fff";
-      ctx.font = "24px Arial";
-      ctx.textAlign = "center";
-      ctx.fillText("🎮 Game Over", canvas.width / 2, canvas.height / 2 - 90);
-      ctx.fillText(`Player: ${userName}`, canvas.width / 2, canvas.height / 2 - 50);
-      ctx.fillText(`Score: ${score}`, canvas.width / 2, canvas.height / 2 - 10);
-
-      drawRestartButton();
-      drawTopThreeScores();
-    }
-
-    function drawRestartButton() {
-      const x = canvas.width / 2 - 70;
-      const y = canvas.height / 2 + 60;
-      ctx.fillStyle = "#444";
-      ctx.fillRect(x, y, 140, 40);
-      ctx.strokeStyle = "#fff";
-      ctx.strokeRect(x, y, 140, 40);
-      ctx.fillStyle = "#fff";
-      ctx.font = "20px Arial";
-      ctx.fillText("Restart", canvas.width / 2, y + 27);
-      canvas.addEventListener("click", handleRestartClick);
-    }
-
-    function handleRestartClick(e) {
-      const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const x = canvas.width / 2 - 70;
-      const y = canvas.height / 2 + 60;
-
-      if (mx >= x && mx <= x + 140 && my >= y && my <= y + 40) {
-        startNewGame();
-        canvas.removeEventListener("click", handleRestartClick);
-      }
-    }
-
-    function drawTopThreeScores() {
-      const top = scores.sort((a, b) => b.score - a.score).slice(0, 3);
-      ctx.fillStyle = "#fff";
-      ctx.font = "18px monospace";
-      ctx.textAlign = "left";
-      ctx.fillText("🏆 Top 3:", 30, 60);
-      top.forEach((s, i) => {
-        ctx.fillText(`${i + 1}. ${s.user} - ${s.score}`, 30, 90 + i * 25);
-      });
-    }
-
-    function startNewGame() {
-      score = 0;
-      x = canvas.width / 2;
-      y = canvas.height - 50;
-      dx = 4;
-      dy = -4;
-      paddleX = (canvas.width - paddleWidth) / 2;
-      for (let c = 0; c < brickColumnCount; c++) {
-        for (let r = 0; r < brickRowCount; r++) {
-          bricks[c][r].status = 1;
-        }
-      }
-      gameOver = false;
-      showScoreCard = false;
-    }
-
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawBricks();
@@ -363,6 +343,7 @@
       }
 
       if (showScoreCard) drawScoreCard();
+
       requestAnimationFrame(draw);
     }
   </script>
