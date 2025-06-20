@@ -41,7 +41,7 @@ output "vm_script_url" {
 output "api_gateway_url" {
   value = <<EOT
 API Gateway URL:
-Please replace your APi GW URL in app/src/main/resources/templates/landing.html (line 83 const API_URL = ) with this address (/score shall stay in URL):
+Please replace your APi GW URL in app/src/main/resources/templates/landing.html (line 83 const API_URL = ) with this address (/score shall stay in URL). This can be done just by running ./replace_url.sh script from root directory:
 
 ${aws_apigatewayv2_api.api.api_endpoint}
 EOT
