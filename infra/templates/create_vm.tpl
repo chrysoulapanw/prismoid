@@ -20,7 +20,7 @@ SUBNET_ID=$(aws ec2 describe-subnets --region "$REGION" \
   --query 'Subnets[?MapPublicIpOnLaunch==`true`].[SubnetId]' \
   --output text | head -n 1)
 
-# Get existing security group ID by name "allow_ssh"
+# Get existing security group ID by name "Allow-ssh"
 SECURITY_GROUP=$(aws ec2 describe-security-groups \
   --filters Name=group-name,Values=allow_ssh \
   --region "$REGION" \
@@ -34,7 +34,6 @@ aws ec2 create-key-pair --key-name $KEY_PAIR_NAME --query 'KeyMaterial' --region
 chmod 400 ${KEY_PAIR_NAME}.pem
 cat ${KEY_PAIR_NAME}.pem
 
-# Launch instance without IAM role first
 INSTANCE_ID=$(aws ec2 run-instances \
   --image-id $IMAGE_ID \
   --instance-type t2.micro \
@@ -51,13 +50,6 @@ INSTANCE_ID=$(aws ec2 run-instances \
 aws ec2 create-tags \
   --resources "$INSTANCE_ID" \
   --tags Key=Name,Value=i-am-bad-guy \
-  --region "$REGION"
-
-# Attach existing IAM instance profile with administrative permissions
-sleep 5
-aws ec2 associate-iam-instance-profile \
-  --instance-id "$INSTANCE_ID" \
-  --iam-instance-profile Name=EC2AdminProfile \
   --region "$REGION"
 
 aws ec2 wait instance-running --instance-ids $INSTANCE_ID --region $REGION
