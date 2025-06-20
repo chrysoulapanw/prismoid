@@ -34,27 +34,29 @@ terraform apply
 # 3. Deploy CDR Agent
 # Use your Cortex Cloud CDR deployment instructions
 
-# 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
+# 4. Run ./replace_url.sh to provide proper API GW link to application. Commit the code to GitHub.
 
-# 5. Deploy the Application (update registry/repository%image in deployment.yaml first)
+# 5. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
+
+# 6. Deploy the Application (update registry/repository%image in deployment.yaml first)
 cd deployment
 ./autodeploy.sh
 # Then open the link (keep in mind that it may take up to 1 min, while DNS address is propagated and URL is accessible)
 
-# 6. Exploit the Web App
+# 7. Exploit the Web App
 ./exploit.sh
 
-# 7. Simulate Malicious Intent
+# 8. Simulate Malicious Intent
 ./create_vm.sh
 ./admin-takeover.sh
 
-# 8. If you want to rerun exploitationa and acting on malicious activities do the following:
+# 9. If you want to rerun exploitationa and acting on malicious activities do the following:
 
 Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 Delete IAM used (if you used ./admin_takover.sh)
 ./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
 
-# 9. Clean up 
+# 10. Clean up 
 
 Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 Delete IAM used (if you used ./admin_takover.sh)
