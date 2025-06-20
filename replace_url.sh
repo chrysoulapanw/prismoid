@@ -1,24 +1,28 @@
 #!/bin/bash
 
-# Target file
+# Target JS file
 TARGET_FILE="./app/src/main/resources/templates/landing.html"
 
-# Check if the file exists
+# Check if file exists
 if [ ! -f "$TARGET_FILE" ]; then
   echo "❌ File not found: $TARGET_FILE"
   exit 1
 fi
 
-# Extract the actual API URL from terraform output
-API_URL=$(terraform output -raw api_gateway_url | grep -Eo '^https://[^ ]+')
+# Extract API base URL from Terraform output
+API_BASE=$(terraform output -raw api_gateway_url | grep -Eo '^https://[^ ]+')
 
-# Validate extraction
-if [[ -z "$API_URL" ]]; then
-  echo "❌ Could not extract API URL from terraform output."
+# Validate
+if [[ -z "$API_BASE" ]]; then
+  echo "❌ Failed to extract API base URL from terraform output."
   exit 1
 fi
 
-# Replace placeholder in file
-sed -i "s|REPLACE_WITH_YOUR_API|$API_URL|g" "$TARGET_FILE"
+# Construct full line
+NEW_LINE="const API_URL = \"$API_BASE/score\";"
 
-echo "✅ Updated API URL to: $API_URL"
+# Replace the line that starts with const API_URL =
+sed -i "s|^const API_URL = .*|$NEW_LINE|" "$TARGET_FILE"
+
+echo "✅ Updated API_URL in $TARGET_FILE to:"
+echo "$NEW_LINE"
