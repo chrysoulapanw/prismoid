@@ -10,4 +10,5 @@ infra/*.tfplan
 infra/.terraform.lock.hcl
 infra/.terraform.tfstate.lock.info
 infra/outputs/variables.env
+infra/outputs/url.env
 *.pem

@@ -41,7 +41,7 @@ output "vm_script_url" {
 output "api_gateway_url" {
   value = <<EOT
 API Gateway URL:
-Please replace REPLACE_WITH_YOUR_API in app/src/main/resources/templates/landing.html with this address:
+Please replace your APi GW URL in app/src/main/resources/templates/landing.html (line 83 const API_URL = ) with this address (/score shall stay in URL):
 
 ${aws_apigatewayv2_api.api.api_endpoint}
 EOT
@@ -59,3 +59,9 @@ resource "local_file" "variables" {
 
   filename = "${path.module}/outputs/variables.env"
 }
+
+resource "local_file" "api_url_env" {
+  content  = "API_URL=${aws_apigatewayv2_api.api.api_endpoint}"
+  filename = "${path.module}/outputs/url.env"
+}
+
