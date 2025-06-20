@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
   <title>Arkanoid Game</title>
   <style>
     body {
@@ -79,7 +79,7 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const API_URL = "https://esia0h4vl2.execute-api.us-east-2.amazonaws.com/score"; // <-- replace this
+    const API_URL = "https://esia0h4vl2.execute-api.us-east-2.amazonaws.com/score"; // Replace this with your real endpoint
 
     let userName = "";
     let score = 0;
@@ -88,7 +88,6 @@
     let showScoreCard = false;
     let scores = [];
 
-    // DOM Elements
     const usernameOverlay = document.getElementById("usernameOverlay");
     const usernameInput = document.getElementById("usernameInput");
     const startButton = document.getElementById("startButton");
@@ -133,18 +132,15 @@
       }
     }
 
-    document.addEventListener("keydown", keyDownHandler, false);
-    document.addEventListener("keyup", keyUpHandler, false);
-
-    function keyDownHandler(e) {
+    document.addEventListener("keydown", e => {
       if (e.key === "Right" || e.key === "ArrowRight") rightPressed = true;
       else if (e.key === "Left" || e.key === "ArrowLeft") leftPressed = true;
-    }
+    });
 
-    function keyUpHandler(e) {
+    document.addEventListener("keyup", e => {
       if (e.key === "Right" || e.key === "ArrowRight") rightPressed = false;
       else if (e.key === "Left" || e.key === "ArrowLeft") leftPressed = false;
-    }
+    });
 
     function collisionDetection() {
       for (let c = 0; c < brickColumnCount; c++) {
@@ -163,12 +159,7 @@
     }
 
     function checkWin() {
-      let allCleared = true;
-      for (let c = 0; c < brickColumnCount; c++) {
-        for (let r = 0; r < brickRowCount; r++) {
-          if (bricks[c][r].status === 1) allCleared = false;
-        }
-      }
+      let allCleared = bricks.every(col => col.every(b => b.status === 0));
       if (allCleared) {
         sendScoreToDB();
         alert("🎉 You Win!");
@@ -177,14 +168,19 @@
     }
 
     function sendScoreToDB() {
+      const payload = { user: userName, score: score };
+      console.log("Submitting score to API:", payload);
+
       fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: userName, score: score })
+        body: JSON.stringify(payload)
       })
-      .then(res => res.json())
-      .then(data => console.log("Score submitted:", data))
-      .catch(err => console.error("Submit error:", err));
+        .then(async res => {
+          const text = await res.text();
+          console.log("POST Response:", text);
+        })
+        .catch(err => console.error("Submit error:", err));
     }
 
     function fetchScores() {
@@ -193,12 +189,12 @@
         .then(data => {
           scores = data.scores || [];
         })
-        .catch(err => console.error("Score fetch error:", err));
+        .catch(err => console.error("Fetch scores failed:", err));
     }
 
     function drawScoreCard() {
-      ctx.fillStyle = "rgba(0,0,0,0.7)";
-      ctx.fillRect(canvas.width / 2 - 200, canvas.height / 2 - 150, 400, 260);
+      ctx.fillStyle = "rgba(0,0,0,0.8)";
+      ctx.fillRect(canvas.width / 2 - 200, canvas.height / 2 - 150, 400, 270);
 
       ctx.fillStyle = "#fff";
       ctx.font = "24px Arial";
@@ -255,6 +251,7 @@
       }
       gameOver = false;
       showScoreCard = false;
+      draw(); // Restart animation loop
     }
 
     function drawBall() {
@@ -328,6 +325,7 @@
         else if (y + dy > canvas.height - ballRadius) {
           if (x > paddleX && x < paddleX + paddleWidth) dy = -dy;
           else {
+            console.log("Game over! Final score:", score);
             sendScoreToDB();
             fetchScores();
             gameOver = true;
