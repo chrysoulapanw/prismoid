@@ -65,3 +65,4 @@ kubectl delete -f deployment.yaml
 cd ..
 cd infra
 terraform destroy
+delete pem files from current directory
