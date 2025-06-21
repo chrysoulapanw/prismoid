@@ -12,11 +12,12 @@ This demo sets up a simulated cloud environment in AWS to demonstrate detection 
 This demo includes:
 
 
-- AWS EKS cluster provisioned with Terraform
+- Infratructure (EKS Cluster, API GW, ECR, Lambda Function, Dynamo DB and S3 Bucket) provisioned with Terraform
 - CI/CD pipeline to build and push a vulnerable container image to ECR
-- CDR (Cloud Detection & Response) can be used as an option to protect against attack
-- A deliberately exploitable web app
+- A deliberately exploitable web app that is deployed as a container on EKS Cluster
+- Application deployment scripts
 - Simulated attacker scripts
+- CDR (Cloud Detection & Response) can be used as an option to protect against attack
 
 ---
 
