@@ -16,7 +16,7 @@ echo "API_URL=${API_URL}"
 MAX_WAIT=30
 TIMER=0
 while true; do
-  TARGET_FILE=$(find $CATALINA_HOME/webapps -name landing.html | head -n1)
+  TARGET_FILE=$(find $CATALINA_HOME/webapps -name landing.html| head -n1)
   if [[ -f "$TARGET_FILE" ]]; then
     break
   fi
