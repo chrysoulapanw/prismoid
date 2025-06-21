@@ -1,135 +1,197 @@
-# 🛡️ Cloud Security Demo: EKS + CDR + Vulnerable App
 
-  
+## 🛡️ Cloud Security Demo: EKS + CDR + Vulnerable App
 
 This demo sets up a simulated cloud environment in AWS to demonstrate detection and response capabilities using a custom vulnerable web application and simulated attacker behavior.
 
-  
 ---
- 
 
-## 📍 Overview
+### 📍 Overview
 
   
+
 This demo includes:
+
 
 - AWS EKS cluster provisioned with Terraform
 - CI/CD pipeline to build and push a vulnerable container image to ECR
 - CDR (Cloud Detection & Response) can be used as an option to protect against attack
 - A deliberately exploitable web app
 - Simulated attacker scripts
----  
- 
+
+---
+
 ### 🔧 Architecture Summary
 
-- **EKS Cluster** runs container with vulnerable frontend app - Arkanoid game 
-- **API Gateway** receives score data for the player from the app after game is over
- - **API Gateway** URL is dynamic and allocated during "terraform apply". API_URL is dynamically fed to deployment.yaml, which is feeding it to container image during deployment (as entripoint)
-- **Lambda Function** processes the request based on API GW trigger and stores it in **DynamoDB**. When game is over Lambda fuction reads the top 3 scorers from Dynamo DB and represents in game score card.
-- **ECR Registry** stores container image that is being build via CI/CD pipeline in Github Actions. Container images is then deployed in EMS Cluster.  
-- **S3 Buckets** simulate C2 infrastructure as malicious scripts are stored there.
-- **GitHub Actions** build the container image and push it to **ECR**
----  
+  
+
+-  **EKS Cluster** runs container with vulnerable frontend app - Arkanoid game
+-  **API Gateway** receives score data for the player from the app after game is over
+-  **API Gateway** URL is dynamic and allocated during "terraform apply". API_URL is dynamically fed to deployment.yaml, which is feeding it to container image during deployment (as entripoint)
+-  **Lambda Function** processes the request based on API GW trigger and stores it in **DynamoDB**. When game is over Lambda fuction reads the top 3 scorers from Dynamo DB and represents in game score card.
+-  **ECR Registry** stores container image that is being build via CI/CD pipeline in Github Actions. Container images is then deployed in EMS Cluster.
+-  **S3 Buckets** simulate C2 infrastructure as malicious scripts are stored there.
+-  **GitHub Actions** build the container image and push it to **ECR**
+
+---
+
+### 🧱 Application Architecture Overview
+
+### 🎮 **1. Frontend (Static JS/HTML App)**
+
+-   A classic **JavaScript-based game UI** (e.g., Arkanoid), rendered from `landing.html`. 
+-   The game includes:
+    -   A username prompt
+    -   Game logic
+    -   Score submission via `API_URL/score`
+-   API URL is injected at container runtime via environment variable replacement in the HTML using `sed`.
+- ---
+### 🌐 **2. Backend API (Score Submission Endpoint)**
+
+-   Hosted separately (not part of this container).
+-   Exposed via **AWS API Gateway** (e.g., `https://<id>.execute-api.us-east-2.amazonaws.com/score`)
+-   Receives POST requests with JSON payload: `{ user: string, score: number }`
+-   Backed by a **Lambda function**  which is writing input to **DynamoDB or similar** triggered by API GW data processing
+---
+### 🐳 **3. Containerization & Build**
+
+-   **Multi-stage Docker build:**
+    -   **Stage 1:** Uses `maven:3.8.4-jdk-11` to build a WAR from Java source in `/app`
+    -   **Stage 2:** Based on `tomcat:9.0-slim`, where:
+        -   The WAR is unpacked manually to `/usr/local/tomcat/webapps/app`
+        -   `entrypoint.sh` is used to inject `API_URL` at runtime
+-   **Tomcat** serves the unpacked app
+
+---
+### ☸️ **4. Kubernetes Deployment**
+
+-   Deployed into the `app1` namespace
+-   Kubernetes manifest includes:
+    -   **Deployment** with the container
+        -   The `API_URL` is passed in as an environment variable from a parameter file (`url.env`)
+        -   `entrypoint.sh` runs before Tomcat starts, dynamically replacing the URL in the static HTML
+    -   **LoadBalancer Service**
+        -   Exposes port `80` externally
+        -   Proxies traffic to container port `8080`
+        -   Waits for an external hostname to become available
+---
+
+### 📦 **5. Deployment Automation**
+
+-   A custom `autodeploy.sh` script does the following:
+    -   Reads `API_URL` from `infra/outputs/url.env`
+    -   Injects it into `deployment.yaml` using `envsubst`
+    -   Applies the manifest with `kubectl`
+    -   Waits for Load Balancer DNS
+    -   Probes the app until it returns HTTP 200/302/403
+    -   Finally prints the accessible game URL
+---
+### 🔁 Runtime Flow
+
+1.  User opens browser and accesses the game via Load Balancer
+2.  Game starts and gets `API_URL` dynamically injected into JS
+3.  Game submits score to `API_URL/score` (served by API Gateway)
+4.  Lambda Function processes API and stores score in DynamoDB
+5. After game ends Lambda Function returns Top 3 scorers from Dynamo DB
+
+---
+
 ### 🔧 Important Pre-requisites
 
-  - **Ensure that all scripts are executable**: 
+
+-  **Ensure that all scripts are executable**:
+
 ```bash
-chmod +x [script name]
-Example: chmod +x delete_default_vpc.sh 
+chmod  +x [script name]
+Example:  chmod  +x  delete_default_vpc.sh
 ```
 
-  - **This demo uses Region (sorry it is hardcoded)**:  `us-east-2 (Ohio)`
-  - **Important: The default VPC must be deleted in this region before beginning**
- -  **To delete default VPC automatically use script**
+-  **This demo uses Region (sorry it is hardcoded)**: `us-east-2 (Ohio)`
+-  **Important: The default VPC must be deleted in this region before beginning**
+-  **To delete default VPC automatically use script**
+
 ```bash
 ./delete_default_vpc.sh
 ```
----  
+---
 
-## ⚙️ Deployment & Execution Instructions
+### ⚙️ Deployment & Execution Instructions
 
----  
+---
 
-## 1. Deploy Infrastructure
+### 1. Deploy Infrastructure
 
-  
 ```bash
 cd  infra
 terraform  init
 terraform  apply
 ```
 
-## 2. Update kubeconfig on local machine
+### 2. Update kubeconfig on local machine
 
 ```bash
 ./kubupdate.sh
 ```
 
-## 3. Deploy CDR Agent
+### 3. Deploy CDR Agent
 - Use your CDR product deployment instructions
 
+### 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
   
+```bash
+aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+```
 
-## 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
+### 5. Deploy the Application (update registry/repository/image in deployment.yaml before running the script)
 
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  
+```bash
 
+spec:
+  containers:
+   - name: app1-java-vuln-app
+     image: XXXXXXXXXXXXXX.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest
+      imagePullPolicy: Always
+  ports:
+  - containerPort: 8080
+```
 
-## 5. Deploy the Application (update registry/repository/image in deployment.yaml before running the script)
-
-    spec:
-      containers:
-        - name: app1-java-vuln-app
-          image: XXXXXXXXXXXXXX.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest
-          imagePullPolicy: Always
-          ports:
-            - containerPort: 8080
+  
 
 ```bash
 cd  deployment
 ./autodeploy.sh
 ```
 
-## Then open the link that you will see in your terminal where you are running deployment script (keep in mind that it may take up to 2 min, while DNS address is propagated and URL is accessible)
-
   
 
-## 6. Exploit the Web App
+### Then open the link that you will see in your terminal where you are running deployment script (keep in mind that it may take up to 2 min, while DNS address is propagated and URL is accessible)
+
+### 6. Exploit the Web App
 
 ```bash
 ./exploit.sh
 ```
-
-  
-
-## 7. Simulate Malicious Intent
+### 7. Simulate Malicious Intent
 
 ```bash
-
 ./create_vm.sh
 ./admin-takeover.sh
-
 ```
-
-## 8. If you want to rerun exploitation and acting on malicious activities do the following:
-
-  
+### 8. If you want to rerun exploitation and acting on malicious activities do the following:
 - Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 - Delete IAM used (if you used ./admin_takover.sh)
 - Use ./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
-
   
-
-## 9. Clean up
+### 9. Clean up
 
 - Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
 - Delete IAM used (if you used ./admin_takover.sh)
 ```bash
-cd deployment
-kubectl delete -f deployment.yaml
-cd ..
-cd infra
-terraform destroy
+cd  deployment
+kubectl  delete  -f  deployment.yaml
+cd  ..
+cd  infra
+terraform  destroy
 ```
 - Delete pem files from current directory
