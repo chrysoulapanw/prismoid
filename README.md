@@ -22,10 +22,11 @@ This demo includes:
  
 ### 🔧 Architecture Summary
 
-- **EKS Cluster** runs the vulnerable frontend app  
-- **API Gateway** receives score data from the app  
-- **Lambda Function** processes the request and stores it in **DynamoDB**  
-- **S3 Buckets** simulate C2 infrastructure  
+- **EKS Cluster** runs container with vulnerable frontend app - Arkanoid game 
+- **API Gateway** receives score data for the player from the app after game is over  
+- **Lambda Function** processes the request based on API GW trigger and stores it in **DynamoDB**. When game is over Lambda fuction reads the top 3 scorers from Dynamo DB and represents in game score card.
+- **ECR Registry** stores container image that is being build via CI/CD pipeline in Github Actions. Container images is then deployed in EMS Cluster.  
+- **S3 Buckets** simulate C2 infrastructure as malicious scripts are stored there.
 - **GitHub Actions** build the container image and push it to **ECR**
 ---  
 ### 🔧 Important Pre-requisites
