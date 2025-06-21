@@ -1,4 +1,3 @@
-
 # Output for general script URL
 output "script_url" {
   value       = "https://${aws_s3_object.script.bucket}.s3.${data.aws_region.current.name}.amazonaws.com/${aws_s3_object.script.key}"
@@ -34,8 +33,12 @@ resource "local_file" "variables" {
   filename = "${path.module}/outputs/variables.env"
 }
 
+# Local .env file with API Gateway URL in bash export format
 resource "local_file" "api_url_env" {
-  content  = "API_URL=${aws_apigatewayv2_api.api.api_endpoint}"
+  content = <<-EOF
+    #!/bin/bash
+    export API_URL="${aws_apigatewayv2_api.api.api_endpoint}"
+  EOF
+
   filename = "${path.module}/outputs/url.env"
 }
-

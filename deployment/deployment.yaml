@@ -29,6 +29,9 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
+          env:
+            - name: API_URL
+              value: "${API_URL}"   # Injected via envsubst
 ---
 # Service manifest
 apiVersion: v1
