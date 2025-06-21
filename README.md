@@ -14,15 +14,11 @@ This demo sets up a simulated cloud environment in AWS to demonstrate detection 
 This demo includes:
 
 - AWS EKS cluster provisioned with Terraform
-
 - CI/CD pipeline to build and push a vulnerable container image to ECR
-
-- CDR (Cloud Detection & Response) can be used as an option
-
+- CDR (Cloud Detection & Response) can be used as an option to protect against attack
 - A deliberately exploitable web app
-
 - Simulated attacker scripts
-
+---  
  
 ### 🔧 Architecture Summary
 
@@ -31,7 +27,7 @@ This demo includes:
 - **Lambda Function** processes the request and stores it in **DynamoDB**  
 - **S3 Buckets** simulate C2 infrastructure  
 - **GitHub Actions** build the container image and push it to **ECR**
-
+---  
 ### 🔧 Important Pre-requisites
 
   - **Ensure that all scripts are executable**: 
@@ -41,10 +37,8 @@ Example: chmod +x delete_default_vpc.sh
 ```
 
   - **This demo uses Region (sorry it is hardcoded)**:  `us-east-2 (Ohio)`
-
-  - **Important: The default VPC must be deleted in this region before beginning.**
-
- - To delete default VPC automatically use script 
+  - **Important: The default VPC must be deleted in this region before beginning**
+ -  **To delete default VPC automatically use script**
 ```bash
 ./delete_default_vpc.sh
 ```
@@ -58,25 +52,19 @@ Example: chmod +x delete_default_vpc.sh
 
   
 ```bash
-
 cd  infra
-
 terraform  init
-
 terraform  apply
-
 ```
 
 ## 2. Update kubeconfig on local machine
 
 ```bash
-
 ./kubupdate.sh
-
 ```
 
 ## 3. Deploy CDR Agent
-Use your Cortex Cloud CDR deployment instructions
+- Use your CDR product deployment instructions
 
   
 
@@ -97,11 +85,8 @@ Use your Cortex Cloud CDR deployment instructions
             - containerPort: 8080
 
 ```bash
-
 cd  deployment
-
 ./autodeploy.sh
-
 ```
 
 ## Then open the link that you will see in your terminal where you are running deployment script (keep in mind that it may take up to 2 min, while DNS address is propagated and URL is accessible)
@@ -111,9 +96,7 @@ cd  deployment
 ## 6. Exploit the Web App
 
 ```bash
-
 ./exploit.sh
-
 ```
 
   
@@ -123,7 +106,6 @@ cd  deployment
 ```bash
 
 ./create_vm.sh
-
 ./admin-takeover.sh
 
 ```
@@ -131,30 +113,21 @@ cd  deployment
 ## 8. If you want to rerun exploitation and acting on malicious activities do the following:
 
   
-Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
-
-Delete IAM used (if you used ./admin_takover.sh)
-
-./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
+- Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
+- Delete IAM used (if you used ./admin_takover.sh)
+- Use ./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
 
   
 
 ## 9. Clean up
 
-  
-
 - Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
-
 - Delete IAM used (if you used ./admin_takover.sh)
 ```bash
 cd deployment
-
 kubectl delete -f deployment.yaml
-
 cd ..
-
 cd infra
-
 terraform destroy
 ```
 - Delete pem files from current directory
