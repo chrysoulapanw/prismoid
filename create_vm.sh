@@ -1,10 +1,11 @@
 #!/bin/bash
 OUT=0
 
-# Prompt for region input
-read -p "Enter AWS region you want to create EC2 instance in (e.g., us-east-2): " REGION
+# Extract the region value from ../infra/var.tf
+REGION=$(awk -F '"' '/variable "region"/ {getline; getline; print $2}' ./infra/var.tf)
+
 if [ -z "$REGION" ]; then
-  echo "Region is required. Exiting."
+  echo "Error: Could not extract region from ../infra/var.tf"
   exit 1
 fi
 

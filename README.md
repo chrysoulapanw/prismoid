@@ -106,20 +106,20 @@ chmod  +x [script name]
 Example:  chmod  +x  delete_default_vpc.sh
 ```
 
--  **Delete default VPC in your selected AWS region**: i.e. "us-east-2". This will be your "Selected AWS Region" for this demo
-
-```bash
-./delete_default_vpc.sh
-```
----
-
 ### ⚙️ Deployment & Execution Instructions
 
 ---
 
 ### 1. Deploy Infrastructure
 
-- Update AWS region that you are planning to use in /infra/var.tf file
+- **Update AWS region that you are planning to use in /infra/var.tf file**
+-  **Delete default VPC in your selected AWS region**: To do that run the script below. It will take your Selected AWS Region from var.tf and delete Default VPC there. This script shall be executed from the root directory.
+
+```bash
+./delete_default_vpc.sh
+```
+
+- Deploy the infrastructure using Terraform
 
 ```bash
 cd  infra

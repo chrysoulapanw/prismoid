@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 
-# Prompt for region
-read -p "Enter AWS region (e.g., us-east-2): " REGION
+# Extract the region value from ../infra/var.tf
+REGION=$(awk -F '"' '/variable "region"/ {getline; getline; print $2}' ./var.tf)
+
+# Validate that region was found
 if [ -z "$REGION" ]; then
-  echo "Region is required. Exiting."
+  echo "Error: Could not extract region from ../infra/var.tf"
   exit 1
 fi
 
