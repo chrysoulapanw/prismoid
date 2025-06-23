@@ -185,8 +185,8 @@ cd  deployment
 ```
 
 - create_vm.sh creates EC2 instance that attacker can further use for malicious intent
-- admin-takover.sh creates new admin user on account (username can be also modified pre-Terraform in var.tf)
 - As additional step, it is also possible to copy miner.sh script to EC2 instance created by execution of create_vm.sh to imulate attacker doin cryptomining on EC2
+- admin-takover.sh creates new admin user on account (username can be also modified pre-Terraform in var.tf)
 
 
 ### 8. If you want to rerun exploitation and acting on malicious activities do the following:
