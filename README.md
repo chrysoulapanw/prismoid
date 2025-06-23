@@ -197,7 +197,7 @@ cd  deployment
 ### 9. Clean up
 
 - Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
-- Delete IAM used (if you used ./admin_takover.sh)
+- Delete IAM user (if you used ./admin_takover.sh)
 ```bash
 cd  deployment
 kubectl  delete  -f  deployment.yaml
