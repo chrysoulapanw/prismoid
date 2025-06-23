@@ -106,7 +106,7 @@ chmod  +x [script name]
 Example:  chmod  +x  delete_default_vpc.sh
 ```
 
--  **Delete default VPC in your selected AWS region**: i.e. "us-east-2"
+-  **Delete default VPC in your selected AWS region**: i.e. "us-east-2". This will be your "Selected AWS Region" for this demo
 
 ```bash
 ./delete_default_vpc.sh
@@ -138,21 +138,26 @@ terraform  apply
 
 ### 4. Run CI/CD Pipeline on Github Actions to build container image
   
-- You need to create
+- You need to create repository secrets and add AWS key, AWS Secret key and Selected AWS Region there (this is the region you selected from the start)
+- Create AWS Key and AWS Secret Key in AWS Console - IAM and save keys 
+- Go to Repository Settings->Secrets and Variables->Action and add the following
+
 ```bash
-aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_REGION
 ```
 
-### 5. Deploy the Application (update registry/repository/image in deployment.yaml before running the script)
-
+### 5. Deploy the Application 
   
+- Modify the following part of /deployment/deployment.yaml file with your Account ID and Selected AWS Region
+
 ```bash
 
 spec:
   containers:
    - name: app1-java-vuln-app
-     image: XXXXXXXXXXXXXX.dkr.ecr.us-east-2.amazonaws.com/my-ecr:funapp-latest
+     image: <Account-ID>.dkr.ecr.<Selected AWS Region>.amazonaws.com/my-ecr:funapp-latest
       imagePullPolicy: Always
   ports:
   - containerPort: 8080
