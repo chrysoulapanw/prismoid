@@ -12,12 +12,7 @@ output "vm_script_url" {
 
 # Output for API Gateway URL with instructions
 output "api_gateway_url" {
-  value = <<EOT
-API Gateway URL:
-
-${aws_apigatewayv2_api.api.api_endpoint}
-EOT
-
+  value       = "API Gateway URL:\n\n${aws_apigatewayv2_api.api.api_endpoint}\n"
   description = "API endpoint for submitting game scores"
 }
 
