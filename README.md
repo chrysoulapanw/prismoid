@@ -138,7 +138,7 @@ terraform  apply
 
 ### 4. Run CI/CD Pipeline on Github Actions to build container image
   
-- You need to create repository secrets and add AWS key, AWS Secret key and Selected AWS Region there (this is the region you selected from the start)
+- You need to create repository secrets and add AWS key, AWS Secret key and Selected AWS Region there (same region that you configured in /infra/var.tf)
 - Create AWS Key and AWS Secret Key in AWS Console - IAM and save keys 
 - Go to Repository Settings->Secrets and Variables->Action and add the following
 
@@ -150,7 +150,7 @@ AWS_REGION
 
 ### 5. Deploy the Application 
   
-- Modify the following part of /deployment/deployment.yaml file with your Account ID and Selected AWS Region
+- Modify the following part of /deployment/deployment.yaml file with your Account ID and Selected AWS Region (same region that you configured in /infra/var.tf)
 
 ```bash
 
