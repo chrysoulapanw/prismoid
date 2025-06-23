@@ -3,12 +3,18 @@
 
 # Solution name
 variable "solution_name" {
-  type = string
+  type    = string
   default = "totalmess"
 }
 
-# Solution name
+# User name
 variable "user_name" {
-  type = string
+  type    = string
   default = "tiger"
+}
+
+# AWS Region
+variable "region" {
+  type    = string
+  default = "us-east-2"
 }

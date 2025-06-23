@@ -1,6 +1,11 @@
 #!/bin/bash
 
-REGION="us-east-2"
+# Prompt for region input
+read -p "Enter AWS region where you want to delete Default VPC (e.g., us-east-2): " REGION
+if [ -z "$REGION" ]; then
+  echo "Region is required. Exiting."
+  exit 1
+fi
 
 # Find the default VPC ID in the region
 VPC_ID=$(aws ec2 describe-vpcs \

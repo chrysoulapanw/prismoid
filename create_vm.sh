@@ -1,6 +1,13 @@
 #!/bin/bash
 OUT=0
 
+# Prompt for region input
+read -p "Enter AWS region you want to create EC2 instance in (e.g., us-east-2): " REGION
+if [ -z "$REGION" ]; then
+  echo "Region is required. Exiting."
+  exit 1
+fi
+
 export HOST=$(kubectl get svc app1-java-vuln-app-service -n app1 -o jsonpath='{.status.loadBalancer.ingress[*].hostname}')
 
 echo
@@ -14,7 +21,6 @@ source ./infra/outputs/variables.env
 # Define the URL of the script and the desired filename
 #SCRIPT_URL="https://oppty-dev.myprismacloud.com/exploitation/create-e2-instance.sh"
 SCRIPT_NAME="createInstance.sh"
-REGION="us-east-2"
 
 # Helper function to remote execute commands
 remote_exec () {
