@@ -205,4 +205,4 @@ cd  ..
 cd  infra
 terraform  destroy
 ```
-- Delete pem files from current directory
+- Delete pem files from root directory
