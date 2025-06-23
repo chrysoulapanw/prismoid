@@ -170,9 +170,7 @@ cd  deployment
 ./autodeploy.sh
 ```
 
-  
-
-### Then open the link that you will see in your terminal where you are running deployment script (keep in mind that it may take up to 2 min, while DNS address is propagated and URL is accessible)
+- Then open the link that you will see in your terminal where you are running deployment script (keep in mind that it may take up to 2 min, while DNS address is propagated and URL is accessible)
 
 ### 6. Exploit the Web App
 
