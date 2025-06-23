@@ -11,3 +11,7 @@ resource "random_string" "suffix" {
 
 # Data object to get the current selected region
 data "aws_region" "current" {}
+
+data "aws_availability_zones" "available" {
+  state = "available"
+}

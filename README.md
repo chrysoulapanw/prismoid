@@ -106,9 +106,7 @@ chmod  +x [script name]
 Example:  chmod  +x  delete_default_vpc.sh
 ```
 
--  **This demo uses Region (sorry it is hardcoded)**: `us-east-2 (Ohio)`
--  **Important: The default VPC must be deleted in this region before beginning**
--  **To delete default VPC automatically use script**
+-  **Delete default VPC in your selected AWS region**: i.e. "us-east-2"
 
 ```bash
 ./delete_default_vpc.sh
@@ -120,6 +118,8 @@ Example:  chmod  +x  delete_default_vpc.sh
 ---
 
 ### 1. Deploy Infrastructure
+
+- Update AWS region that you are planning to use in /infra/var.tf file
 
 ```bash
 cd  infra
@@ -136,8 +136,9 @@ terraform  apply
 ### 3. Deploy CDR Agent
 - Use your CDR product deployment instructions
 
-### 4. Run CI/CD Pipeline on Github Actions to build container image (make sure that you have configured Github Secrets and you have configured your ECR container registry based on your AWS account ID)
+### 4. Run CI/CD Pipeline on Github Actions to build container image
   
+- You need to create
 ```bash
 aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
 aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
