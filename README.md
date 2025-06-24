@@ -176,10 +176,18 @@ cd  deployment
 
 ### 6. Exploit the Web App
 
+- ./exploit.sh will exploit the application and create remote shell
+- ./remote_exec.sh can be used to excute remote shell commands 
+
 ```bash
 ./exploit.sh
+./remote_exec.sh whoami
 ```
 ### 7. Simulate Malicious Intent
+
+- Run malicious intent scripts
+- ./create_vm.sh will create EC2 instance that hacker can use for his malicious activities
+- ./admin-takover.sh will create additional aministrator on AWS account
 
 ```bash
 ./create_vm.sh
@@ -196,10 +204,13 @@ cd  deployment
 - Delete IAM used (if you used ./admin_takover.sh)
 - Use ./kill_pod.sh - this will re-create container without influencing exposed Load Balancer URL. You will have fresh container to exploit it again.
   
-### 9. Clean up
+### 9. Clean up (IMPORTANT TO DO IT TO AVOID COSTS)
 
-- Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2
-- Delete IAM user (if you used ./admin_takover.sh)
+- Delete created EC2 (if you used ./create_vm.sh) and Key Pair for EC2 (**MUST BE DONE OTHERWISE terraform destroy WILL FAIL**)
+- Delete IAM user (if you used ./admin_takover.sh) (**MUST BE DONE OTHERWISE you expose your environment**)
+- Delete pem files from root directory
+- Clean up the infrastructure by deleting application deployment from EKS Cluster and destroying infrastructure
+
 ```bash
 cd  deployment
 kubectl  delete  -f  deployment.yaml
@@ -207,4 +218,3 @@ cd  ..
 cd  infra
 terraform  destroy
 ```
-- Delete pem files from root directory
