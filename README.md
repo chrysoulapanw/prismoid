@@ -112,9 +112,10 @@ Example:  chmod  +x  delete_default_vpc.sh
 
 ### 1. Deploy Infrastructure
 
-- **Update AWS region that you are planning to use in /infra/var.tf file**
+- Update AWS region that you are planning to use in /infra/var.tf file
+- Notice! **Select the region that supports T2 instances** (as infrastructure uses T2 in this demo): i.e. US: us‑east‑1, us‑east‑2, us‑west‑1, us‑west‑2, us‑gov‑west‑1, us‑gov‑east‑1, ca‑central‑1, ca‑west‑1, eu‑west‑1, eu‑west‑2, eu‑central‑1, eu‑west‑3, eu‑south‑1.
 -  **Delete default VPC in your selected AWS region**: To do that run the script below. It will take your Selected AWS Region from var.tf and delete Default VPC there. This script shall be executed from the root directory.
-- Notice! Select the region that supports T2 instances (as infrastructure uses T2 in this demo): i.e. US: us‑east‑1, us‑east‑2, us‑west‑1, us‑west‑2, us‑gov‑west‑1, us‑gov‑east‑1, ca‑central‑1, ca‑west‑1, eu‑west‑1, eu‑west‑2, eu‑central‑1, eu‑west‑3, eu‑south‑1.
+
 
 ```bash
 ./delete_default_vpc.sh
