@@ -185,10 +185,6 @@ cd  deployment
 ```
 ### 7. Simulate Malicious Intent
 
-- Run malicious intent scripts
-- ./create_vm.sh will create EC2 instance that hacker can use for his malicious activities
-- ./admin-takover.sh will create additional aministrator on AWS account
-
 ```bash
 ./create_vm.sh
 ./admin-takeover.sh
