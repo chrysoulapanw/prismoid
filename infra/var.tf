@@ -16,5 +16,5 @@ variable "user_name" {
 # AWS Region
 variable "region" {
   type    = string
-  default = "us-east-2"
+  default = "eu-west-3"
 }
