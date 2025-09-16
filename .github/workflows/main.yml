@@ -13,7 +13,6 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
     steps:
     - name: Checkout Repository
       uses: actions/checkout@v2
@@ -49,8 +48,7 @@ jobs:
           --branch "${{github.ref_name}}" \
           --source "GITHUB_ACTIONS" \
           --create-repo-if-missing
-
-jobs:  
+  
   deploy:
     name: Build and Push to ECR
     runs-on: ubuntu-latest
